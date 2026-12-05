@@ -1,5 +1,5 @@
 import streamlit as st
-import numpy as np
+import pandas as pd
 import pickle
 
 TELE_MANAS = ("📞 **Tele-MANAS (Govt. of India): 14416 or 1-800-891-4416**, free, 24x7, "
@@ -29,9 +29,14 @@ def ask_gemini(prompt):
             continue
     return None
 
-# Load ML model
+# Load ML model (scaler + AdaBoost in one pipeline, see train_model.py)
 with open('final_model.pkl', 'rb') as file:
     model = pickle.load(file)
+
+# Same order as FEATURES in train_model.py
+FEATURES = ["age", "male", "working", "pressure", "satisfaction", "cgpa", "sleep",
+            "diet", "suicidal_thoughts", "family_history", "financial_stress", "hours", "degree"]
+
 
 # AI suggestion for depression result
 def get_ai_suggestion(probability):
@@ -59,8 +64,8 @@ Close with a sweet encouragement and positive energy 🫂.
 
 # Model prediction function
 def prediction(input_list):
-    input_list = np.array(input_list, dtype=object)
-    pred = model.predict_proba([input_list])[:, 1][0]
+    row = pd.DataFrame([input_list], columns=FEATURES)
+    pred = model.predict_proba(row)[:, 1][0]
     gemini_suggestion = get_ai_suggestion(pred)
 
     if pred > 0.4:
@@ -125,7 +130,7 @@ def main():
         cgpa = st.number_input('Your CGPA (0 if Working)', 0.0, 10.0, step=0.1)
 
         sd = {'Less than 5 hours': 0, '5-6 hours': 1, '7-8 hours': 2, 'More than 8 hours': 3}[st.selectbox('Sleep Schedule', ['Less than 5 hours', '5-6 hours', '7-8 hours', 'More than 8 hours'])]
-        dt = {'Unhealthy': 2, 'Moderate': 1, 'Healthy': 0}[st.selectbox("Dietary Habit", ['Healthy', 'Moderate', 'Unhealthy'])]
+        dt = {'Unhealthy': 0, 'Moderate': 1, 'Healthy': 2}[st.selectbox("Dietary Habit", ['Healthy', 'Moderate', 'Unhealthy'])]
         suc = 0 if st.selectbox('Ever had Suicidal Thoughts?', ['No', 'Yes']) == 'No' else 1
         fhmi = 0 if st.selectbox('Family History of Mental Illness?', ['No', 'Yes']) == 'No' else 1
         finstress = {'Least': 1, 'Slightly': 2, 'Moderate': 3, 'High': 4, 'Severe': 5}[st.selectbox('Financial Stress?', ['Severe', 'High', 'Moderate', 'Slightly', 'Least'])]
