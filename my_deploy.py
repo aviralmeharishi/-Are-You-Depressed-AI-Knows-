@@ -1,10 +1,33 @@
 import streamlit as st
 import numpy as np
 import pickle
-import google.generativeai as genai
 
-# Load API key
-genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
+TELE_MANAS = ("📞 **Tele-MANAS (Govt. of India): 14416 or 1-800-891-4416**, free, 24x7, "
+              "in your language. Baat karne se farak padta hai. 💛")
+# "gemini-flash-latest" always points to Google's current Flash model
+MODELS = ["gemini-flash-latest", "gemini-2.5-flash"]
+
+
+def get_key():
+    try:
+        return st.secrets.get("GEMINI_API_KEY")
+    except Exception:  # no secrets file at all
+        return None
+
+
+def ask_gemini(prompt):
+    # The prediction must show even if Gemini is down or the key is wrong
+    key = get_key()
+    if not key:
+        return None
+    from google import genai
+    client = genai.Client(api_key=key.strip())
+    for model in MODELS:
+        try:
+            return client.models.generate_content(model=model, contents=prompt).text
+        except Exception:
+            continue
+    return None
 
 # Load ML model
 with open('final_model.pkl', 'rb') as file:
@@ -32,9 +55,7 @@ Provide few detailed gentle, practical lifestyle suggestions for this level and 
 Tone: Supportive, non-judgmental as well as professional 
 Close with a sweet encouragement and positive energy 🫂.
 """
-    gemini_model = genai.GenerativeModel("gemini-2.5-flash")
-    gemini_response = gemini_model.generate_content(prompt).text
-    return gemini_response
+    return ask_gemini(prompt) or "AI suggestions abhi available nahi hain. Thodi der baad try karo. 🙏"
 
 # Model prediction function
 def prediction(input_list):
@@ -77,8 +98,7 @@ Avoid sounding robotic. Talk like a close dost.
     else:
         prompt = f"{base_prompt}\nUser: {user_input}\nAI:"
 
-    gemini_model = genai.GenerativeModel("gemini-2.5-flash")
-    response = gemini_model.generate_content(prompt).text.strip()
+    response = (ask_gemini(prompt) or "Sorry, abhi main jawab nahi de paa raha. Thodi der baad try karo. 🙏").strip()
 
     if chat_enabled:
         history_list.append({"user": user_input, "ai": response})
@@ -115,15 +135,24 @@ def main():
         input_list = [ag, gen, wp, apwp, js, cgpa, sd, dt, suc, fhmi, finstress, workstudyhr, deg]
 
         if st.button('Show Prediction'):
-            result = prediction(input_list)
+            with st.spinner("Checking..."):
+                result = prediction(input_list)
             if result["status"] == "danger":
-                st.error(f"{result['message']}\n{result['probability']}\n\n**🧠 AI Suggestion:** {result['suggestion']}")
+                st.error(f"{result['message']}\n{result['probability']}")
             else:
-                st.success(f"{result['message']}\n{result['probability']}\n\n**🧠 AI Suggestion:** {result['suggestion']}")
+                st.success(f"{result['message']}\n{result['probability']}")
+
+            # Show help first when it matters most
+            if suc == 1 or result["status"] == "danger":
+                st.warning(TELE_MANAS)
+            st.markdown(f"**🧠 AI Suggestion:** {result['suggestion']}")
+            st.caption("This is a screening model trained on survey data, not a diagnosis. "
+                       "Please talk to a doctor or counsellor if you are struggling.")
 
     # Chatbot Tab
     with tab2:
         st.subheader("💬 Talk to AI for Emotional Support")
+        st.caption(f"AI is not a therapist. If you feel unsafe, call {TELE_MANAS.split('**')[1]}.")
 
         chat_enabled = st.sidebar.toggle("Enable Chat History", value=False)
         if "chat_history" not in st.session_state:
