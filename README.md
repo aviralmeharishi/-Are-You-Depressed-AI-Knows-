@@ -1,34 +1,73 @@
-# Are You Depressed? 🤔💭 Let AI Guide You! 🚀🧠
+<div align="center">
 
-## 🌟 Overview
-This AI-powered Streamlit app predicts the probability of depression based on various lifestyle, demographic, and psychological factors. It provides **personalized mental health insights** using Google Gemini AI, ensuring a **comprehensive and empathetic approach** to mental well-being.
+# 🧠 Are You Depressed? AI Knows!
 
-🔗 **Live App:** [Are You Depressed?](https://are-you-depressed.streamlit.app/)  
+**Answer 13 everyday questions, get a depression-risk estimate and gentle self-care tips in English and Hindi.**
 
-## 🚀 Features
-- **Depression Probability Prediction** 📊  
-- **Personalized Mental Health Tips** 🧠💡  
-- **Bilingual AI Suggestions (English & Hindi)** 🗣️  
-- **Interactive & User-Friendly Interface** 🎨  
-- **Fallback AI Support (Gemini AI)** 🔄  
+### 🚀 [**Open the live app**](https://are-you-depressed.streamlit.app/)
 
-## 🛠️ How It Works
-1. **Enter your details** (age, gender, work/study status, sleep habits, diet, etc.).
-2. **Click on 'Show Prediction'** to analyze your probability of depression.
-3. **AI generates insights & mental health tips** based on your result.
-4. **Results are color-coded**:
-   - **🔴 Red (More Prone to Depression)**
-   - **🟢 Green (Less Prone to Depression)**
+<sub>Free hosting puts the app to sleep when nobody uses it. If you see a "Zzzz" page, click the button and it is back in about a minute.</sub>
 
-## 📦 Installation
-Clone this repository and install dependencies:
+</div>
+
+> [!IMPORTANT]
+> This is a learning project built on survey data, **not a diagnosis**. If you are struggling, please talk to someone.
+> 📞 **Tele-MANAS (Govt. of India): 14416 or 1-800-891-4416**, free, 24x7, in many Indian languages.
+
+---
+
+## 🧪 What the app does
+
+**🧠 Depression Check**
+- You answer questions on age, student or working, pressure, satisfaction, CGPA, sleep, diet, money stress, work hours, education, family history and past suicidal thoughts.
+- The model gives a probability. Above 40% the result is shown as higher risk.
+- Gemini writes a few personal self-care suggestions for that level.
+- The helpline shows up whenever the risk is high or past suicidal thoughts are marked.
+
+**💬 AI Chatbot**
+- A warm, Hinglish chat friend for a quick talk, with optional chat history.
+
+If Gemini is down, the prediction and helpline still show. Only the tips are skipped.
+
+## 🧠 The model
+
+- **Data:** a survey of 2,556 students and working professionals (`depression_survey.csv`), 17.8% of whom report depression.
+- **Steps:** students' academic pressure and professionals' work pressure become one column (same for satisfaction), 27 degrees are grouped into 4 levels, and sleep and diet are coded in order.
+- **Model:** standard scaling + AdaBoost in one scikit-learn pipeline, so the app can pass plain values.
+- **Test set** (512 people, 91 with depression):
+
+| Metric | Score |
+|---|---|
+| Accuracy | 0.973 |
+| Cohen's kappa | 0.907 |
+| Depression cases caught | 85 of 91 (recall 0.934) |
+
+> [!NOTE]
+> Scores this high usually mean clean, likely synthetic, survey data. Real answers are noisier, which is one more reason this is not a diagnosis.
+
+The full exploration and the comparison of 10 models is in the [Depression Prediction case study](https://github.com/aviralmeharishi/Machine-Learning/tree/main/Depression%20Prediction).
+
+## 📁 Files
+
+| File | What it is |
+|---|---|
+| `my_deploy.py` | The Streamlit app |
+| `train_model.py` | Rebuilds the model and prints its scores |
+| `final_model.pkl` | The trained pipeline (scaler + AdaBoost) |
+| `depression_survey.csv` | The survey data |
+
+## ▶️ Run it yourself
+
 ```bash
 pip install -r requirements.txt
+python train_model.py        # optional, rebuilds final_model.pkl
+streamlit run my_deploy.py
 ```
-## 🤝 Contributing
-Feel free to fork and enhance this project! PRs are welcome. 😊
 
-## 📩 Contact
-For any queries, reach out to me at aviralmeharishi@gmail.com.
+---
 
-## **🌍 Stay healthy, stay positive! ✨**
+<div align="center">
+
+Built by **[Aviral Meharishi](https://github.com/aviralmeharishi)** · [LinkedIn](https://www.linkedin.com/in/aviralmeharishi)
+
+</div>
