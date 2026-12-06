@@ -1,0 +1,15 @@
+# Streamlit secrets and env files (API keys) stay on your machine only
+.streamlit/secrets.toml
+.env
+
+# Python leftovers
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
